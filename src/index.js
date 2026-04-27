@@ -6,6 +6,7 @@ const { buscarNoticiasComFallback } = require('./newsApiReader');
 const { classificar } = require('./classifier');
 const { foiEnviada, marcarComoEnviada, marcarLoteComoVistas, estaVazio } = require('./storage');
 const { enviarNoticia } = require('./whatsappSender');
+const { isRelevante, isRecente } = require('./filter');
 
 // Controle de ciclos para limitar chamadas à NewsAPI (plano grátis: 100 req/dia)
 let numeroCiclo = 0;
@@ -59,9 +60,22 @@ async function executarCiclo() {
       ` | 🖼️  ${todasOrdenadas.filter((n) => n.imagem).length} com imagem`
     );
 
+    // Aplica filtros de relevância e data
+    const semFutebol = todasOrdenadas.filter((n) => !isRelevante(n));
+    const antigas = todasOrdenadas.filter((n) => isRelevante(n) && !isRecente(n, config.maxIdadeHoras));
+    const todasFiltradas = todasOrdenadas.filter((n) => isRelevante(n) && isRecente(n, config.maxIdadeHoras));
+
+    if (semFutebol.length > 0 || antigas.length > 0) {
+      console.log(
+        `🗑️  Filtradas: ${semFutebol.length} sem futebol` +
+        (antigas.length > 0 ? ` | ${antigas.length} antigas (>${config.maxIdadeHoras}h)` : '') +
+        ` → ${todasFiltradas.length} válidas`
+      );
+    }
+
     // Primeiro boot: marca tudo como visto sem enviar
     if (estaVazio()) {
-      const links = todasOrdenadas.map((n) => n.link).filter(Boolean);
+      const links = todasFiltradas.map((n) => n.link).filter(Boolean);
       const marcados = marcarLoteComoVistas(links);
       console.log(
         `🆕 Primeiro boot! ${marcados} notícias marcadas sem envio.\n` +
@@ -71,8 +85,8 @@ async function executarCiclo() {
       return;
     }
 
-    // Filtra apenas as ainda não enviadas (já ordenadas com imagem primeiro)
-    const novas = todasOrdenadas.filter((n) => n.link && !foiEnviada(n.link));
+    // Filtra apenas as ainda não enviadas (já filtradas por relevância e data)
+    const novas = todasFiltradas.filter((n) => n.link && !foiEnviada(n.link));
     console.log(`🔍 ${novas.length} novas (${novas.filter((n) => n.imagem).length} com imagem)`);
 
     if (novas.length === 0) {

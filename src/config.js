@@ -47,6 +47,10 @@ const config = {
   // Máximo de links guardados no histórico
   maxHistorico: 500,
 
+  // Idade máxima de uma notícia em horas (padrão: 48h)
+  // Notícias mais antigas que isso são ignoradas mesmo que não tenham sido enviadas
+  maxIdadeHoras: parseInt(process.env.MAX_IDADE_HORAS || '48', 10),
+
   // Fontes RSS — adicione ou remova entradas aqui
   fontes: [
     // === IMPRENSA ESPORTIVA ===

@@ -33,6 +33,7 @@ async function lerFonte(fonte) {
       link: item.link || item.guid || '',
       imagem,
       fonte: fonte.nome,
+      dataPublicacao: item.isoDate || item.pubDate || null,
     };
   });
 }

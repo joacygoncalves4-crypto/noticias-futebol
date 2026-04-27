@@ -67,6 +67,7 @@ async function buscarNoticias() {
       link: a.url,
       imagem: a.urlToImage || null,
       fonte: `NewsAPI · ${a.source?.name || 'Desconhecida'}`,
+      dataPublicacao: a.publishedAt || null,
     }));
 }
 
@@ -104,6 +105,7 @@ async function buscarNoticiasComFallback() {
           link: a.url,
           imagem: a.urlToImage || null,
           fonte: `NewsAPI · ${a.source?.name || 'Desconhecida'}`,
+          dataPublicacao: a.publishedAt || null,
         }));
 
       return extras;
